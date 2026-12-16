@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --bg-app: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3f4f6;
+  --bg-hover: #f0f1f4;
+  --border-subtle: #e5e7eb;
+  --border-strong: #d1d5db;
+  --text-primary: #111827;
+  --text-muted: #6b7280;
+  --accent-solid: #111827;
+  --accent-solid-fg: #ffffff;
+  --accent-indigo: #4f46e5;
+  --status-ok: #059669;
+  --status-ok-bg: #ecfdf5;
+  --status-warn: #d97706;
+  --status-warn-bg: #fffbeb;
+  --status-err: #dc2626;
+  --status-err-bg: #fef2f2;
+  --scrollbar-track: #fafafa;
+  --scrollbar-thumb: #d1d5db;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-app: #0b0d10;
+  --bg-surface: #12151b;
+  --bg-subtle: #181c24;
+  --bg-hover: #1d222c;
+  --border-subtle: #1f242d;
+  --border-strong: #2d3442;
+  --text-primary: #f3f4f6;
+  --text-muted: #9ca3af;
+  --accent-solid: #f3f4f6;
+  --accent-solid-fg: #0b0d10;
+  --accent-indigo: #818cf8;
+  --status-ok: #34d399;
+  --status-ok-bg: rgba(16, 185, 129, 0.12);
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(245, 158, 11, 0.12);
+  --status-err: #f87171;
+  --status-err-bg: rgba(239, 68, 68, 0.12);
+  --scrollbar-track: #0b0d10;
+  --scrollbar-thumb: #2d3442;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--border-strong);
+    outline-offset: 2px;
+  }
+
+  /* Native modal dialog scroll containment (Modern Web Guidance) */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Mobile navigation drawer using native <dialog> + scroll-snap */
+.mobile-drawer {
+  --drawer-width: min(19rem, 82dvw, 100dvw - 24px);
+  --drawer-backdrop: 0;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.mobile-drawer::backdrop {
+  background: #000000;
+  opacity: calc(var(--drawer-backdrop) * 0.55);
+}
+
+.mobile-drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.mobile-drawer-scroller::after {
+  content: "";
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.mobile-drawer-sheet {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100svh;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-right: 1px solid var(--border-subtle);
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scrollbar-width: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .mobile-drawer {
+    timeline-scope: --mobile-drawer-fade;
+    animation: fade-mobile-drawer-backdrop linear both;
+    animation-timeline: --mobile-drawer-fade;
+  }
+
+  .mobile-drawer-scroller {
+    scroll-timeline: --mobile-drawer-fade x;
+  }
+
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes fade-mobile-drawer-backdrop {
+    0% {
+      --drawer-backdrop: 1;
+    }
+    100% {
+      --drawer-backdrop: 0;
+    }
+  }
+}

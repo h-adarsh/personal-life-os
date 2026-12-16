@@ -1,0 +1,39 @@
+services:
+  app:
+    image: ${LIFE_OS_IMAGE:-ghcr.io/h-adarsh/personal-life-os:latest}
+    container_name: life-os-app
+    restart: unless-stopped
+    mem_limit: 512m
+    env_file:
+      - .env
+    expose:
+      - "3000"
+    networks:
+      - life-os-net
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: life-os-caddy
+    restart: unless-stopped
+    mem_limit: 64m
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - life-os-net
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  life-os-net:
+    driver: bridge
